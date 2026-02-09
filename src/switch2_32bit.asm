@@ -1,0 +1,25 @@
+[bits 16 ]
+
+
+switch_2_32bit: 
+    cli ; 
+    lgdt [gdt_descriptor] ; load the gdt
+    mov eax , cr0 ; get the value of cr0 to enter protected mode 
+    or eax ,0x1 
+    mov cr0 , eax
+    jmp CODE_SEG:init_32bit
+
+[bits 32]
+
+init_32bit:
+    mov ax, DATA_SEG        ; 5. update segment registers
+    mov ds, ax
+    mov ss, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    mov ebp, 0x90000        ; 6. setup stack
+    mov esp, ebp
+
+    call BEGIN_32BIT        ; 7. move back to mbr.asm
